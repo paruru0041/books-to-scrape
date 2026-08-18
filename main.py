@@ -1,19 +1,28 @@
 import requests
 from bs4 import BeautifulSoup
+import pandas as pd
 
 url = "https://books.toscrape.com/"
 r = requests.get(url)
-print(r.status_code)
 
 soup = BeautifulSoup(r.text,"html.parser")
 books = soup.find_all("article", class_="product_pod")
-print(len(books))
+
+titles = []
+prices = []
 
 for book in books:
 
     title = book.find("h3").find("a")["title"]
     price = book.find("p", class_="price_color").text
 
-    print(f"タイトル:{title}")
-    print(f"価格:{price}")
-    print("---------------------")
+    titles.append(title)
+    prices.append(price)
+
+data = {"タイトル": titles, "価格": prices}
+df = pd.DataFrame(data)
+
+df.to_csv("books.csv", index=False, encoding="utf-8-sig")
+
+
+print("CSVへの保存が完了しました")
